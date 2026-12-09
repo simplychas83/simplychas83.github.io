@@ -1,0 +1,38 @@
+<main class="container py-4">
+  <h1>Availability management</h1>
+  <p>Administrator report. Totals count confirmed travelers, not cancelled reservations. No customer details are shown.</p>
+  <p>Legacy trips default to capacity 0: reservations are disabled until you deliberately save a capacity. Setting 0 disables bookings only when no seats are reserved. Ordinary trip edits do not change capacity or seat counters.</p>
+  <p *ngIf="loading" role="status">Loading availability report…</p>
+  <p *ngIf="error" class="alert alert-danger" role="alert">{{ error }}</p>
+  <p *ngIf="capacityError" class="alert alert-danger" role="alert">{{ capacityError }}</p>
+  <p *ngIf="notice" class="alert alert-success" role="status">{{ notice }}</p>
+  <button class="btn btn-outline-secondary mb-3" type="button" [disabled]="loading || !!savingId" (click)="loadReport()">Refresh report</button>
+  <ng-container *ngIf="report as data">
+    <section class="card p-3 mb-3" aria-label="Aggregate seat totals">
+      <h2>Seat totals</h2>
+      <p>Capacity: {{ data.totals.capacity }} · Booked: {{ data.totals.bookedSeats }} · Remaining: {{ data.totals.remainingSeats }}</p>
+      <p class="text-muted">Remaining seats are nonnegative display totals. Any inconsistency below must be investigated; this page does not reconcile or repair counters automatically.</p>
+    </section>
+    <p *ngIf="!data.trips.length && !loading">No trips are available to manage.</p>
+    <div class="table-responsive" *ngIf="data.trips.length">
+      <table class="table"><caption>Per-trip availability and explicit capacity changes</caption>
+        <thead><tr><th scope="col">Trip</th><th scope="col">Capacity</th><th scope="col">Reserved counter</th><th scope="col">Confirmed travelers</th><th scope="col">Remaining</th><th scope="col">Reservations</th><th scope="col">State</th><th scope="col">Set capacity</th></tr></thead>
+        <tbody><tr *ngFor="let trip of data.trips">
+          <td>{{ trip.code }} — {{ trip.name }}<br>{{ trip.resort }}</td>
+          <td>{{ trip.capacity }}</td><td>{{ trip.reservedSeats }}</td><td>{{ trip.bookedSeats }}</td><td>{{ trip.remainingSeats }}</td>
+          <td>{{ trip.confirmedReservations }} confirmed<br>{{ trip.cancelledReservations }} cancelled</td>
+          <td><strong *ngIf="!trip.consistent" class="text-danger">Inconsistent — investigate; booking disabled</strong><span *ngIf="trip.consistent">{{ trip.configured ? 'Configured' : 'Not configured — booking disabled' }}</span></td>
+          <td><form (submit)="$event.preventDefault(); saveCapacity(trip)">
+            <fieldset [disabled]="loading || !!savingId || !trip.consistent || !!error">
+              <label [for]="'capacity-' + trip._id">New capacity (0–100000)</label>
+              <input [id]="'capacity-' + trip._id" class="form-control mb-2 capacity-input" type="text" inputmode="numeric" pattern="[0-9]+" [formControl]="capacityControls[trip._id]">
+              <small *ngIf="capacityControls[trip._id].invalid" class="text-danger">A whole number from 0 to 100000 is required.</small>
+              <small *ngIf="capacityControls[trip._id].valid && +capacityControls[trip._id].value < trip.reservedSeats" class="text-danger">Cannot reduce capacity below reserved seats.</small>
+              <button class="btn btn-primary" type="submit" [disabled]="!canSave(trip)">{{ savingId === trip._id ? 'Saving…' : 'Save capacity' }}</button>
+            </fieldset>
+          </form></td>
+        </tr></tbody>
+      </table>
+    </div>
+  </ng-container>
+</main>

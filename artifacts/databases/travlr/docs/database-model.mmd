@@ -1,0 +1,25 @@
+erDiagram
+    USERS ||--o{ RESERVATIONS : owns
+    TRIPS ||--o{ RESERVATIONS : receives
+    USERS {
+        ObjectId _id PK
+        String email
+        String role
+    }
+    TRIPS {
+        ObjectId _id PK
+        String code
+        String perPerson
+        Integer capacity
+        Integer reservedSeats
+    }
+    RESERVATIONS {
+        ObjectId _id PK
+        ObjectId customer FK
+        ObjectId trip FK
+        Integer travelers
+        Date bookedAt
+        String status
+        Date cancelledAt
+        UUID requestId
+    }

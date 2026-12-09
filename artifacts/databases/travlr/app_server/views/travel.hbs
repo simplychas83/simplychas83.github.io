@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<!-- Website template by freewebsitetemplates.com -->
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Travel - Travlr Getaways</title>
+		<link rel="stylesheet" href="css/style.css" type="text/css">
+		<link rel="stylesheet" href="/css/trip-search.css" type="text/css">
+		<link rel="stylesheet" href="/css/trip-availability.css" type="text/css">
+		<script src="/js/trip-availability.js" defer></script>
+	</head>
+<body class="trip-page">
+		<div id="background">
+		<div id="page">
+			{{> header }}
+			<div id="contents">
+				<div class="box">
+					<div>
+						<div class="body">
+							<h1>Travel</h1>
+							<section class="trip-search" aria-labelledby="trip-search-heading">
+								<h2 id="trip-search-heading">Find your getaway</h2>
+								<p id="destination-help">Search the current trip names and resorts, not a geographical destination database. Both fields are optional.</p>
+								<form action="/travel" method="get" class="trip-search-form">
+									<input type="hidden" name="search" value="1">
+									<div class="trip-search-field">
+										<label for="destination">Destination or resort</label>
+										<input id="destination" name="destination" type="text" maxlength="120" value="{{destination}}" aria-describedby="destination-help" placeholder="For example, Gale Reef">
+									</div>
+									<div class="trip-search-field">
+										<label for="maxPrice">Maximum price per person ($)</label>
+										<input id="maxPrice" name="maxPrice" type="text" inputmode="decimal" pattern="[0-9]{1,7}(\.[0-9]{1,2})?" maxlength="10" value="{{maxPrice}}" aria-describedby="price-help" placeholder="For example, 1000.00">
+										<small id="price-help">Positive amount; up to 7 integer digits and 2 decimal places. No $ signs, commas, or scientific notation. The server validates your criteria.</small>
+									</div>
+									<div class="trip-search-actions">
+										<button type="submit">Find top trips</button>
+										<a href="/travel" class="trip-search-reset">Reset / Browse all trips</a>
+									</div>
+								</form>
+							</section>
+							{{#if isError}}
+							<div class="trip-message trip-message-error" role="alert">
+								<p>{{message}}</p>
+								{{#if errors}}<ul>{{#each errors}}<li>{{this.message}}</li>{{/each}}</ul>{{/if}}
+							</div>
+							{{else}}
+								{{#if search}}
+								<section class="trip-search-summary" aria-label="Search results" role="status">
+									<p><strong>{{matchedCount}} matching trips</strong> &mdash; showing {{displayedCount}} of up to 3 recommendations.</p>
+									<p>Destination or resort: <strong>{{#if criteria.destination}}{{criteria.destination}}{{else}}Any trip name or resort{{/if}}</strong>. Maximum price: <strong>{{#if criteria.maxPrice}}${{criteria.maxPrice}} per person{{else}}No maximum{{/if}}</strong>.</p>
+									<p>Ranked by destination match and budget savings. Exact name or resort matches earn 60 points; partial matches earn 40. Budget savings add up to 40 points, with lower prices earning more. An omitted criterion adds 0 points. These are fixed rules, not personalized recommendations.</p>
+								</section>
+								{{/if}}
+								{{#if message}}<div class="trip-message" role="status"><p>{{message}}</p></div>{{/if}}
+							{{/if}}
+							<ul id="sites" class="trip-results" aria-label="{{#if search}}Recommended trips{{else}}All trips{{/if}}">
+							{{#each trips}}
+								<li class="trip-card">
+									<a href="/api/trips/{{this.code}}"><img src="images/{{this.image}}" alt="{{this.name}}"></a>
+									{{#if this.rank}}<p class="trip-rank">Recommendation #{{this.rank}}</p>{{/if}}
+									<h2><a href="/travel">{{this.name}}</a></h2>
+									<p class="trip-details">{{this.resort}} &middot; {{this.length}}</p>
+									<p class="trip-price"><strong>${{this.price}}</strong> per person</p>
+									{{#if this.rank}}
+									<dl class="trip-score" aria-label="Recommendation score breakdown">
+										<div><dt>Recommendation score</dt><dd>{{this.recommendationScore}} points</dd></div>
+										<div><dt>Destination match</dt><dd>{{this.scoreBreakdown.destination}} points</dd></div>
+										<div><dt>Budget savings</dt><dd>{{this.scoreBreakdown.budget}} points</dd></div>
+									</dl>
+									{{/if}}
+									<div class="trip-description">{{{this.description}}}</div>
+									<div class="trip-availability" data-trip-id="{{this.tripId}}" data-availability-state="loading">
+										<p class="trip-availability-status" role="status" aria-live="polite">Loading availability...</p>
+										<a class="trip-reservation-link" href="http://localhost:4200/reservations{{#if this.tripId}}?tripId={{this.tripId}}{{/if}}">Open reservations portal</a>
+										<p class="trip-availability-note">Availability is a current snapshot. Seats are confirmed only when a reservation succeeds in the portal.</p>
+										<noscript>Enable JavaScript to check availability here, or use the reservations portal.</noscript>
+									</div>
+								</li>
+							{{/each}}
+							</ul>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		{{> footer }}
+	</div>
+</body>
+</html>

@@ -1,0 +1,39 @@
+sequenceDiagram
+    actor Customer
+    participant API
+    participant Transaction
+    participant Trip
+    participant Reservation
+    Customer->>API: Book trip (travelers, requestId)
+    API->>API: Verify identity and validate input
+    API->>API: Verify replica set and unique index readiness
+    API->>Transaction: Start session transaction
+    Transaction->>Transaction: Recheck customer identity
+    Transaction->>Reservation: Check own requestId within session
+    alt Existing identical request
+        Reservation-->>Transaction: Original reservation (including cancelled)
+        Transaction->>Transaction: Commit read-only replay
+        Transaction-->>API: Original reservation, no allocation
+        API-->>Customer: 200 replay
+    else New request
+        Transaction->>Trip: Verify reference, counters and aggregate consistency
+        Transaction->>Trip: Conditional capacity check and seat increment
+        alt Enough valid capacity
+            Trip-->>Transaction: Updated counter
+            Transaction->>Reservation: Insert linked confirmed reservation
+            alt Insert succeeds
+                Reservation-->>Transaction: Saved reservation
+                Transaction->>Transaction: Commit both writes
+                Transaction-->>API: Confirmed reservation
+                API-->>Customer: 201 created
+            else Insert fails
+                Transaction->>Transaction: Abort both writes
+                Transaction-->>API: Failure without seat allocation
+                API-->>Customer: Safe error or identical duplicate recovery
+            end
+        else Full or conflicting state
+            Transaction->>Transaction: Abort (no reservation)
+            Transaction-->>API: Capacity conflict
+            API-->>Customer: 409 conflict
+        end
+    end

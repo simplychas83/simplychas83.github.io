@@ -1,0 +1,5 @@
+:host { display: block; }
+caption { caption-side: top; }
+.capacity-input { min-width: 9rem; }
+fieldset { min-width: 10rem; }
+small { display: block; margin-bottom: .5rem; }

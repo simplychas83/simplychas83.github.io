@@ -1,0 +1,5 @@
+:host { display: block; }
+form { max-width: 42rem; }
+fieldset { min-width: 0; }
+caption { caption-side: top; }
+button { white-space: normal; }

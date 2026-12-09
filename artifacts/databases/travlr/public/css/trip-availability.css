@@ -1,0 +1,47 @@
+/* Availability is an additive enhancement; shared template/search styles stay intact. */
+.trip-page #contents #sites .trip-availability {
+    clear: both;
+    margin-top: 16px;
+    padding: 14px 16px;
+    border: 1px solid #b8c7b6;
+    border-radius: 4px;
+    background: #f7f5e9;
+    color: #443d32;
+    font: 1rem/1.5 Arial, Helvetica, sans-serif;
+}
+.trip-page #contents #sites .trip-availability-status {
+    margin: 0 0 8px;
+    padding: 0;
+    font-size: 1rem;
+    line-height: 1.5;
+    font-weight: bold;
+}
+.trip-page #contents #sites .trip-availability-note {
+    margin: 8px 0 0;
+    padding: 0;
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+.trip-page #contents #sites .trip-reservation-link {
+    display: inline-block;
+    padding: 4px 0;
+    color: #24564f;
+    font-size: 1rem;
+    line-height: 1.5;
+    text-underline-offset: 3px;
+}
+.trip-page #contents #sites .trip-reservation-link:focus-visible {
+    outline: 3px solid #24564f;
+    outline-offset: 4px;
+}
+.trip-page #contents #sites .trip-availability[data-availability-state="available"] {
+    border-left: 4px solid #316e66;
+}
+.trip-page #contents #sites .trip-availability[data-availability-state="inconsistent"],
+.trip-page #contents #sites .trip-availability[data-availability-state="failed"],
+.trip-page #contents #sites .trip-availability[data-availability-state="malformed"],
+.trip-page #contents #sites .trip-availability[data-availability-state="timeout"] {
+    background: #fff3e6;
+    border-color: #986333;
+    color: #633b20;
+}

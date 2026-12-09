@@ -1,0 +1,86 @@
+<main class="container py-4">
+  <h1>My reservations</h1>
+  <p>Book and manage reservations for your own account. Administrators also book only for themselves.</p>
+  <p *ngIf="notice" class="alert alert-success" role="status">{{ notice }}</p>
+  <p *ngIf="historyError" class="alert alert-danger" role="alert">{{ historyError }}</p>
+  <p *ngIf="cancelError" class="alert alert-danger" role="alert">{{ cancelError }}</p>
+  <p *ngIf="bookingError" class="alert alert-danger" role="alert">{{ bookingError }}</p>
+
+  <section *ngIf="!authentication.isLoggedIn()" class="card mb-4 p-3" aria-labelledby="auth-heading">
+    <h2 id="auth-heading">{{ authMode === 'register' ? 'Create a customer account' : 'Sign in to reserve' }}</h2>
+    <div class="mb-3">
+      <button class="btn btn-outline-secondary mr-2" type="button" [disabled]="authBusy" (click)="setAuthMode('login')">Sign in</button>
+      <button class="btn btn-outline-secondary" type="button" [disabled]="authBusy" (click)="setAuthMode('register')">Register</button>
+    </div>
+    <p *ngIf="authError" class="alert alert-danger" role="alert">{{ authError }}</p>
+    <form [formGroup]="authForm" (ngSubmit)="signIn()">
+      <fieldset [disabled]="authBusy">
+        <div *ngIf="authMode === 'register'" class="form-group">
+          <label for="reservation-name">Name</label>
+          <input id="reservation-name" name="name" class="form-control" formControlName="name" autocomplete="name" required>
+        </div>
+        <div class="form-group">
+          <label for="reservation-email">Email</label>
+          <input id="reservation-email" name="email" class="form-control" type="email" formControlName="email" autocomplete="email" required>
+        </div>
+        <div class="form-group">
+          <label for="reservation-password">Password</label>
+          <input id="reservation-password" name="password" class="form-control" type="password" formControlName="password" [attr.autocomplete]="authMode === 'register' ? 'new-password' : 'current-password'" required>
+        </div>
+        <button class="btn btn-primary" type="submit" [disabled]="authBusy">{{ authBusy ? 'Please wait…' : authMode === 'register' ? 'Register' : 'Sign in' }}</button>
+      </fieldset>
+    </form>
+  </section>
+
+  <section class="card mb-4 p-3" aria-labelledby="booking-heading">
+    <h2 id="booking-heading">Book a trip</h2>
+    <p>Availability is public. Final seat checks are performed by the server when you book.</p>
+    <p *ngIf="availabilityLoading" role="status">Loading availability…</p>
+    <p *ngIf="availabilityError" class="alert alert-danger" role="alert">{{ availabilityError }}</p>
+    <p *ngIf="selectionNotice" class="alert alert-info" role="status">{{ selectionNotice }}</p>
+    <button type="button" class="btn btn-outline-secondary mb-3" [disabled]="availabilityLoading || mutationBusy" (click)="loadAvailability()">Refresh availability</button>
+    <p *ngIf="!availabilityLoading && !availabilityError && !availability.length">No trips are available.</p>
+    <form [formGroup]="bookingForm" (ngSubmit)="book()">
+      <fieldset [disabled]="mutationBusy || availabilityLoading">
+        <div class="form-group">
+          <label for="reservation-trip">Trip</label>
+          <select id="reservation-trip" name="tripId" class="form-control" formControlName="tripId">
+            <option value="">Choose a trip</option>
+            <option *ngFor="let trip of availability" [value]="trip._id" [disabled]="!isBookable(trip)">{{ trip.code }} — {{ trip.name }} — {{ availabilityLabel(trip) }}</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="reservation-travelers">Travelers (whole number, 1–100)</label>
+          <input id="reservation-travelers" name="travelers" class="form-control" type="text" inputmode="numeric" pattern="[0-9]+" formControlName="travelers" aria-describedby="booking-state">
+        </div>
+        <p id="booking-state" role="status">{{ bookingDisabledReason || 'Ready to book for your own account.' }}</p>
+        <button id="book-reservation" class="btn btn-primary" type="submit" [disabled]="mutationBusy || bookingForm.invalid || !!bookingDisabledReason">{{ bookingBusy ? 'Booking…' : 'Book my reservation' }}</button>
+      </fieldset>
+    </form>
+    <p class="text-muted mt-3">If a request fails, retry the same trip and traveler count to reuse the booking attempt safely. Changing either starts a new attempt. Retry state is kept only on this page, not saved in your browser.</p>
+  </section>
+
+  <section *ngIf="authentication.isLoggedIn()" aria-labelledby="history-heading">
+    <h2 id="history-heading">My reservation history</h2>
+    <p *ngIf="!canBookOwn" class="alert alert-warning" role="alert">Your account role does not permit reservations. Contact your administrator.</p>
+    <p *ngIf="historyLoading" role="status">Loading your reservations…</p>
+    <button class="btn btn-outline-secondary mb-3" type="button" [disabled]="historyLoading || mutationBusy" (click)="loadHistory(page)">Refresh history</button>
+    <p *ngIf="!historyLoading && !historyError && !reservations.length">You have no reservations on this page.</p>
+    <div class="table-responsive" *ngIf="reservations.length">
+      <table class="table"><caption>Reservations for your signed-in account only</caption>
+        <thead><tr><th scope="col">Trip</th><th scope="col">Travelers</th><th scope="col">Booked</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead>
+        <tbody><tr *ngFor="let reservation of reservations">
+          <td>{{ reservation.tripCode }} — {{ reservation.tripName }}</td>
+          <td>{{ reservation.travelers }}</td><td>{{ reservation.bookedAt | date:'medium' }}</td>
+          <td>{{ reservation.status }}<span *ngIf="reservation.cancelledAt"><br>{{ reservation.cancelledAt | date:'medium' }}</span></td>
+          <td><button *ngIf="reservation.status === 'confirmed'" class="btn btn-outline-danger" type="button" [disabled]="mutationBusy || !canBookOwn || historyLoading" (click)="cancel(reservation)">{{ cancellingId === reservation._id ? 'Cancelling…' : 'Cancel reservation' }}</button></td>
+        </tr></tbody>
+      </table>
+    </div>
+    <div class="d-flex align-items-center" aria-label="Reservation history pages">
+      <button class="btn btn-outline-secondary mr-3" type="button" [disabled]="page <= 1 || historyLoading || mutationBusy" (click)="loadHistory(page - 1)">Previous</button>
+      <span>Page {{ page }} (20 per page)</span>
+      <button class="btn btn-outline-secondary ml-3" type="button" [disabled]="!hasMore || page >= 100000 || historyLoading || mutationBusy" (click)="loadHistory(page + 1)">Next</button>
+    </div>
+  </section>
+</main>
