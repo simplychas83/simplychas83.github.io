@@ -1,0 +1,55 @@
+<div class="col-md-4">
+  <h2 class="text-center">Add Trip</h2>
+  <div *ngIf="formError" role="alert" class="alert alert-danger">{{ formError }}</div>
+  <form *ngIf="addForm" [formGroup]="addForm" (ngSubmit)="onSubmit()">
+    <div class="form-group">
+      <label for="code">Code:</label>
+      <input id="code" type="text" formControlName="code" placeholder="Code" class="form-control"
+        [ngClass]="{ 'is-invalid': submitted && f.code.errors }">
+      <div *ngIf="submitted && f.code.errors">Use 1 to 32 letters, digits, hyphens, or underscores for the trip code.</div>
+    </div>
+    <div class="form-group">
+      <label for="name">Name:</label>
+      <input id="name" type="text" formControlName="name" placeholder="Name" class="form-control"
+        [ngClass]="{ 'is-invalid': submitted && f.name.errors }">
+      <div *ngIf="submitted && f.name.errors">Name is required, up to 120 characters without HTML.</div>
+    </div>
+    <div class="form-group">
+      <label for="length">Length:</label>
+      <input id="length" type="text" formControlName="length" placeholder="4 nights / 5 days" class="form-control"
+        [ngClass]="{ 'is-invalid': submitted && f.length.errors }">
+      <div *ngIf="submitted && f.length.errors">Length is required, up to 80 characters without HTML.</div>
+    </div>
+    <div class="form-group">
+      <label for="start">Start:</label>
+      <input id="start" type="date" formControlName="start" class="form-control"
+        [ngClass]="{ 'is-invalid': submitted && f.start.errors }">
+      <div *ngIf="submitted && f.start.errors">Please enter a valid start date.</div>
+    </div>
+    <div class="form-group">
+      <label for="resort">Resort:</label>
+      <input id="resort" type="text" formControlName="resort" placeholder="Resort" class="form-control"
+        [ngClass]="{ 'is-invalid': submitted && f.resort.errors }">
+      <div *ngIf="submitted && f.resort.errors">Resort is required, up to 160 characters without HTML.</div>
+    </div>
+    <div class="form-group">
+      <label for="perPerson">Per Person:</label>
+      <input id="perPerson" type="text" inputmode="decimal" formControlName="perPerson" placeholder="799.00" class="form-control"
+        [ngClass]="{ 'is-invalid': submitted && f.perPerson.errors }">
+      <div *ngIf="submitted && f.perPerson.errors">Enter a positive price with up to 7 integer digits and 2 decimal places.</div>
+    </div>
+    <div class="form-group">
+      <label for="image">Image Name:</label>
+      <input id="image" type="text" formControlName="image" placeholder="reef1.jpg" class="form-control"
+        [ngClass]="{ 'is-invalid': submitted && f.image.errors }">
+      <div *ngIf="submitted && f.image.errors">Use an image filename such as reef1.jpg (jpg, jpeg, png, gif, or webp), without a path.</div>
+    </div>
+    <div class="form-group">
+      <label for="description">Description:</label>
+      <input id="description" type="text" formControlName="description" placeholder="Description" class="form-control"
+        [ngClass]="{ 'is-invalid': submitted && f.description.errors }">
+      <div *ngIf="submitted && f.description.errors">Description is required, up to 10000 characters.</div>
+    </div>
+    <button type="submit" class="btn btn-info" [disabled]="saving">{{ saving ? 'Saving...' : 'Save' }}</button>
+  </form>
+</div>
